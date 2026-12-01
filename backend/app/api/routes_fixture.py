@@ -48,10 +48,27 @@ async def create_fixture(
     session: AsyncSession = Depends(get_db_session),
 ):
     # Validate fixture content structure
-    if not isinstance(fixture_data.content, dict):
+    content = fixture_data.content
+    if isinstance(content, str):
+        # Try to parse YAML content
+        try:
+            import yaml
+            parsed = yaml.safe_load(content)
+            if not isinstance(parsed, dict):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Fixture content must be a JSON object or YAML string",
+                )
+            content = parsed
+        except Exception:
+            raise HTTPException(
+                status_code=400,
+                detail="Fixture content must be a JSON object or valid YAML string",
+            )
+    if not isinstance(content, dict):
         raise HTTPException(status_code=400, detail="Fixture content must be a JSON object")
     required_keys = {"metadata", "tests"}
-    if not required_keys.issubset(fixture_data.content.keys()):
+    if not required_keys.issubset(content.keys()):
         raise HTTPException(
             status_code=400,
             detail=f"Fixture content must contain keys: {required_keys}",
@@ -98,15 +115,32 @@ async def update_fixture(
         fixture.description = fixture_data.description
         updated = True
     if fixture_data.content is not None:
-        if not isinstance(fixture_data.content, dict):
+        content = fixture_data.content
+        if isinstance(content, str):
+            # Try to parse YAML content
+            try:
+                import yaml
+                parsed = yaml.safe_load(content)
+                if not isinstance(parsed, dict):
+                    raise HTTPException(
+                        status_code=400,
+                        detail="Fixture content must be a JSON object or YAML string",
+                    )
+                content = parsed
+            except Exception:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Fixture content must be a JSON object or valid YAML string",
+                )
+        if not isinstance(content, dict):
             raise HTTPException(status_code=400, detail="Fixture content must be a JSON object")
         required_keys = {"metadata", "tests"}
-        if not required_keys.issubset(fixture_data.content.keys()):
+        if not required_keys.issubset(content.keys()):
             raise HTTPException(
                 status_code=400,
                 detail=f"Fixture content must contain keys: {required_keys}",
             )
-        fixture.content = fixture_data.content
+        fixture.content = content
         updated = True
     if fixture_data.schema_version is not None:
         fixture.schema_version = fixture_data.schema_version

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.10.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -93,6 +97,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Suite validation in audit engine: `get_inspections_for_suite()` now raises `ValueError` for unknown suites with helpful message listing valid options
+- Fixture YAML/JSON validation: fixture content now accepts both JSON dicts and YAML strings; YAML is parsed with PyYAML and validated for required "metadata" and "tests" keys
+- Schema updated: `FixtureCreate.content` and `FixtureUpdate.content` changed to `Union[dict[str, Any], str]`
 - Test coverage for invalid suite validation (`test_invalid_suite_raises_error`)
 - Fixed fixture version increment: version now increments on any field update (name, description, content, schema_version), not just content changes
 - Fixed test `test_update_fixture` to pass with corrected version increment logic
