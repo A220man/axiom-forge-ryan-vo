@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Optional, Union
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class FixtureBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
     description: Optional[str] = None
-    content: dict[str, Any]
+    content: Union[dict[str, Any], str]
     schema_version: str = "1.0"
 
 
@@ -19,7 +19,7 @@ class FixtureCreate(FixtureBase):
 class FixtureUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     description: Optional[str] = None
-    content: Optional[dict[str, Any]] = None
+    content: Optional[Union[dict[str, Any], str]] = None
     schema_version: Optional[str] = None
 
 

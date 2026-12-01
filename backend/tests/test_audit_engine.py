@@ -299,6 +299,8 @@ class TestFixtureAPI:
 
     @pytest.mark.asyncio
     async def test_create_fixture_invalid_content(self, client):
+        # With Union[dict, str] content type, strings are accepted but must
+        # contain valid YAML or dict structure; invalid strings get 400
         response = await client.post(
             "/api/v1/fixtures",
             json={
@@ -306,7 +308,7 @@ class TestFixtureAPI:
                 "content": "not a dict",
             },
         )
-        assert response.status_code == 422
+        assert response.status_code == 400
 
     @pytest.mark.asyncio
     async def test_list_fixtures(self, client, sample_fixture):
@@ -338,11 +340,13 @@ class TestFixtureAPI:
 
     @pytest.mark.asyncio
     async def test_update_fixture_invalid_content(self, client, sample_fixture):
+        # With Optional[Union[dict, str]] content type, strings are accepted but must
+        # contain valid YAML or dict structure; invalid strings get 400
         response = await client.patch(
             f"/api/v1/fixtures/{sample_fixture.id}",
             json={"content": "not a dict"},
         )
-        assert response.status_code == 422
+        assert response.status_code == 400
 
     @pytest.mark.asyncio
     async def test_delete_fixture(self, client, sample_fixture):
