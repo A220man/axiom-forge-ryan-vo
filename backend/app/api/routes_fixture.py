@@ -77,7 +77,7 @@ async def create_fixture(
     fixture = Fixture(
         name=fixture_data.name,
         description=fixture_data.description,
-        content=fixture_data.content,
+        content=content,
         schema_version=fixture_data.schema_version,
     )
     session.add(fixture)
