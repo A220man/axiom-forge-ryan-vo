@@ -86,6 +86,59 @@ async def create_fixture(
     return FixtureResponse.model_validate(fixture)
 
 
+@router.post("/{fixture_id}/import", response_model=FixtureResponse)
+async def import_fixture(
+    fixture_id: str,
+    fixture_data: FixtureCreate,
+    session: AsyncSession = Depends(get_db_session),
+):
+    """Import fixture data from JSON, updating an existing fixture."""
+    fixture = await session.get(Fixture, fixture_id)
+    if not fixture:
+        raise HTTPException(status_code=404, detail="Fixture not found")
+
+    # Validate fixture content structure
+    content = fixture_data.content
+    if isinstance(content, str):
+        # Try to parse YAML content
+        try:
+            import yaml
+            parsed = yaml.safe_load(content)
+            if not isinstance(parsed, dict):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Fixture content must be a JSON object or YAML string",
+                )
+            content = parsed
+        except Exception:
+            raise HTTPException(
+                status_code=400,
+                detail="Fixture content must be a JSON object or valid YAML string",
+            )
+    if not isinstance(content, dict):
+        raise HTTPException(status_code=400, detail="Fixture content must be a JSON object")
+    required_keys = {"metadata", "tests"}
+    if not required_keys.issubset(content.keys()):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Fixture content must contain keys: {required_keys}",
+        )
+
+    fixture.name = fixture_data.name
+    fixture.description = fixture_data.description
+    fixture.content = content
+    fixture.schema_version = fixture_data.schema_version
+    fixture.version += 1
+
+    from datetime import datetime, timezone
+    fixture.updated_at = datetime.now(timezone.utc)
+
+    await session.flush()
+    await session.refresh(fixture)
+
+    return FixtureResponse.model_validate(fixture)
+
+
 @router.get("/{fixture_id}", response_model=FixtureResponse)
 async def get_fixture(
     fixture_id: str,

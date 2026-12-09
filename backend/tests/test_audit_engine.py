@@ -375,6 +375,53 @@ class TestProviderAPI:
         assert data["provider_type"] == "mock"
 
     @pytest.mark.asyncio
+    async def test_import_fixture(self, client, sample_fixture):
+        # First create a new fixture to import into
+        new_fixture_data = {
+            "name": "Imported Fixture",
+            "description": "Imported via API",
+            "content": {
+                "metadata": {"name": "imported", "version": "2.0"},
+                "tests": [{"id": "imp1", "prompt": "Hello", "expected": "World"}],
+            },
+            "schema_version": "1.0",
+        }
+        response = await client.post(
+            "/api/v1/fixtures",
+            json=new_fixture_data,
+        )
+        import_fixture_id = response.json()["id"]
+
+        # Now import it into the sample_fixture
+        import_response = await client.post(
+            f"/api/v1/fixtures/{sample_fixture.id}/import",
+            json=new_fixture_data,
+        )
+        assert import_response.status_code == 200
+        data = import_response.json()
+        assert data["name"] == "Imported Fixture"
+        assert data["version"] == sample_fixture.version + 1
+        assert data["content"]["metadata"]["name"] == "imported"
+
+    @pytest.mark.asyncio
+    async def test_import_fixture_not_found(self, client):
+        # Try to import into non-existent fixture
+        new_fixture_data = {
+            "name": "Imported Fixture",
+            "description": "Imported via API",
+            "content": {
+                "metadata": {"name": "imported", "version": "2.0"},
+                "tests": [{"id": "imp1", "prompt": "Hello", "expected": "World"}],
+            },
+            "schema_version": "1.0",
+        }
+        response = await client.post(
+            "/api/v1/fixtures/999999/import",
+            json=new_fixture_data,
+        )
+        assert response.status_code == 404
+
+    @pytest.mark.asyncio
     async def test_list_providers(self, client, sample_provider):
         response = await client.get("/api/v1/providers")
         assert response.status_code == 200
