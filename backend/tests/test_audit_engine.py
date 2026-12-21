@@ -459,3 +459,24 @@ class TestHealthCheck:
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "ok"
+
+    @pytest.mark.asyncio
+    async def test_create_fixture_with_yaml_string(self, client):
+        # Create a fixture with YAML string content (acceptance: schema validation YAML/JSON)
+        response = await client.post(
+            "/api/v1/fixtures",
+            json={
+                "name": "YAML Fixture",
+                "description": "Created with YAML content",
+                "content": "metadata:\n  name: yaml-test\n  version: \"1.0\"\ntests:\n  - id: y1\n    prompt: Hello\n    expected: World",
+                "schema_version": "1.0",
+            },
+        )
+        assert response.status_code == 201
+        data = response.json()
+        assert data["name"] == "YAML Fixture"
+        assert data["version"] == 1
+        # Content should be parsed from YAML into a dict
+        assert isinstance(data["content"], dict)
+        assert data["content"]["metadata"]["name"] == "yaml-test"
+        assert len(data["content"]["tests"]) == 1
