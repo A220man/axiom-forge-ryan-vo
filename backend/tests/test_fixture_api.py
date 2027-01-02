@@ -234,3 +234,16 @@ class TestFixtureCRUD:
         }
         resp = await client.post(f"/api/v1/fixtures/{sample_fixture.id}/import", json=import_data)
         assert resp.status_code == 400, f"Expected 400, got {resp.status_code}"
+
+    async def test_create_fixture_yaml_list_content(self, client, test_session):
+        """Test creating a fixture with YAML content that parses to a list fails."""
+        import yaml
+        yaml_content = yaml.dump(["item1", "item2"])
+        fixture_data = {
+            "name": "yaml-list-fixture",
+            "description": "YAML list test",
+            "content": yaml_content,
+            "schema_version": "1.0",
+        }
+        resp = await client.post("/api/v1/fixtures", json=fixture_data)
+        assert resp.status_code == 400, f"Expected 400, got {resp.status_code}: {resp.text}"
