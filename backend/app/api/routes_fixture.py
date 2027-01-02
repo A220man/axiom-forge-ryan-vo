@@ -57,7 +57,7 @@ async def create_fixture(
             if not isinstance(parsed, dict):
                 raise HTTPException(
                     status_code=400,
-                    detail="Fixture content must be a JSON object or YAML string",
+                    detail="Fixture content must be a JSON object or YAML object (dict)",
                 )
             content = parsed
         except Exception:
@@ -107,7 +107,7 @@ async def import_fixture(
             if not isinstance(parsed, dict):
                 raise HTTPException(
                     status_code=400,
-                    detail="Fixture content must be a JSON object or YAML string",
+                    detail="Fixture content must be a JSON object or YAML object (dict)",
                 )
             content = parsed
         except Exception:
@@ -177,7 +177,7 @@ async def update_fixture(
                 if not isinstance(parsed, dict):
                     raise HTTPException(
                         status_code=400,
-                        detail="Fixture content must be a JSON object or YAML string",
+                        detail="Fixture content must be a JSON object or YAML object (dict)",
                     )
                 content = parsed
             except Exception:
